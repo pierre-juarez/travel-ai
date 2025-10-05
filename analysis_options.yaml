@@ -1,1 +1,147 @@
 include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # ============================================================================
+    # REGLAS DE CONSISTENCIA Y ESTILO
+    # ============================================================================
+
+    # Imports y estructura
+    avoid_relative_lib_imports: true # Evita usar imports relativos
+    directives_ordering: true # Ordena los imports: primero Dart, luego paquetes, luego locales
+
+    # Constructores y const
+    prefer_const_constructors: true # Usa const donde sea posible
+    prefer_const_declarations: true # Usa const para declaraciones cuando sea posible
+    empty_constructor_bodies: true # Evita usar constructores vacíos
+
+    # Variables y parámetros
+    prefer_final_locals: true # Variables locales inmutables => final
+    prefer_final_fields: true # Usa final en campos que no cambian
+    always_specify_types: true # Siempre especifica los tipos en lugar de usar var
+    always_declare_return_types: true # Siempre declara los tipos de retorno
+    avoid_final_parameters: true # Evita usar parámetros finales
+    avoid_init_to_null: true # Evita usar initToNull
+
+    # Strings y comillas
+    prefer_single_quotes: true # Usa comillas simples por consistencia
+    avoid_escaping_inner_quotes: true # Evita escapar comillas internas
+    prefer_adjacent_string_concatenation: true # Usa concatenación de strings adyacentes
+    prefer_interpolation_to_compose_strings: true # Usa interpolación de strings en lugar de concatenación
+    unnecessary_brace_in_string_interps: true # Evita usar llaves en interpolaciones de cadenas
+
+    # Expresiones y funciones
+    prefer_expression_function_bodies: true # Usa => cuando sea simple
+    unnecessary_lambdas: true # Evita lambdas innecesarias cuando puedes pasar directamente la función
+    join_return_with_assignment: true # Unir return con asignación
+
+    # Control de flujo
+    curly_braces_in_flow_control_structures: true # if/else siempre con {}
+    prefer_conditional_assignment: true # Usa asignación condicional en lugar de if else
+    avoid_empty_else: true # Evita usar else vacío
+
+    # Formateo y orden
+    require_trailing_commas: true # Obliga a trailing commas (mejor diffs y format)
+    sort_constructors_first: true # Ordena constructores arriba en clases
+    always_put_required_named_parameters_first: true # Siempre pone los parámetros requeridos primero
+    avoid_multiple_declarations_per_line: true # Evita declaraciones múltiples por línea
+
+    # ============================================================================
+    # REGLAS DE SEGURIDAD Y BUENAS PRÁCTICAS
+    # ============================================================================
+
+    # Streams y recursos
+    cancel_subscriptions: true # Obliga a cancelar streams
+    close_sinks: true # Asegura cerrar controladores de streams
+
+    # Async/await
+    avoid_void_async: true # Evita usar async void
+    await_only_futures: true # Solo usa await para futures
+    unnecessary_async: true # Evita usar async en funciones no asíncronas
+    unnecessary_await_in_return: true # Evita usar await en return directos
+    discarded_futures: true # Evita usar futures descartadas
+
+    # Null safety y operadores
+    prefer_if_null_operators: true # Usa ?? para operadores null
+    prefer_null_aware_operators: true # Usa ?? para operadores en objetos nullables
+    prefer_null_aware_method_calls: true # Usa ?. para invocar métodos en objetos nullables
+    prefer_is_empty: true # Usa isEmpty en lugar de == null
+    prefer_is_not_empty: true # Usa isNotEmpty en lugar de != null
+
+    # Manejo de errores
+    use_rethrow_when_possible: true # Usa rethrow para preservar stacktrace
+    empty_catches: true # Evita usar catch vacíos
+
+    # ============================================================================
+    # REGLAS DE NOMENCLATURA
+    # ============================================================================
+
+    camel_case_types: true # Usa camelCase para clases, enums y typedefs
+    constant_identifier_names: true # Usa identificadores constantes
+    non_constant_identifier_names: true # Usa lowerCamelCase para variables, UpperCamelCase para constantes
+    file_names: true # Usa nombres de archivo consistentes (snake_case)
+    no_leading_underscores_for_library_prefixes: true # Evita usar guiones bajos para prefijos de librerías
+
+    # ============================================================================
+    # REGLAS ESPECÍFICAS DE FLUTTER/WIDGETS
+    # ============================================================================
+
+    # Widgets y UI
+    sized_box_for_whitespace: true # Usa SizedBox para espacios en blanco
+    sized_box_shrink_expand: true # Usa SizedBox.shrink o SizedBox.expand en lugar de Container vacío
+    sort_child_properties_last: true # Ordena child al final en constructores de widgets
+    use_colored_box: true # Usa ColoredBox en lugar de Container solo con color
+    use_decorated_box: true # Usa DecoratedBox en lugar de Container solo con boxDecoration
+
+    # Flutter específico
+    flutter_style_todos: true # Usa formato de Flutter en TODO's
+
+    # ============================================================================
+    # REGLAS DE SWITCH Y ENUMS
+    # ============================================================================
+
+    exhaustive_cases: true # Evita usar casos exhaustivos
+    no_default_cases: true # Evita usar casos default, si ya se manejan todos los casos
+    no_duplicate_case_values: true # Evita usar valores de caso duplicados en switch
+    use_enums: true # Usa enums en lugar de ints
+
+    # ============================================================================
+    # REGLAS DE LIMPIEZA DE CÓDIGO
+    # ============================================================================
+
+    # Eliminación de código innecesario
+    unnecessary_new: true # Evita usar new en dart moderno
+    unnecessary_this: false # Permite this. cuando quieras (más claro a veces)
+    empty_statements: true # Evita usar declaraciones vacías
+
+    # Debugging y logging
+    avoid_print: true # Evita print, usa logger en su lugar
+
+    # Parámetros y métodos
+    avoid_positional_boolean_parameters: true # Evita usar parámetros booleanos posicionales
+    avoid_setters_without_getters: true # Evita usar setters sin getters
+    avoid_returning_null_for_void: true # Evita devolver null para void
+
+    # Condicionales y tipos
+    avoid_bool_literals_in_conditional_expressions: true # Evita usar booleanos en expresiones condicionales
+    avoid_double_and_int_checks: true # Evita usar double y int en condiciones
+
+    # Estructura de clases
+    avoid_classes_with_only_static_members: true # Evita clases con solo miembros estáticos
+
+    # Validaciones de tipos
+    void_checks: true # No uses valores de retorno de funciones void en expresiones
+
+analyzer:
+  errors:
+    invalid_use_of_protected_member: error
+    missing_required_param: error
+    missing_return: error
+    dead_code: warning
+    unused_import: warning
+    unused_local_variable: warning
+
+  exclude:
+    - "build/**"
+    - "lib/generated/**"
+    - "lib/**.g.dart"

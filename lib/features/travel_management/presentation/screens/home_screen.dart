@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:travel_ai/features/auth/presentation/providers/auth_provider.dart';
+import 'package:travel_ai/config/theme/theme_provider.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -11,6 +12,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Obtener el usuario actual
     final AsyncValue<String?> currentUserAsync = ref.watch(currentUserProvider);
+    final ThemeMode currentTheme = ref.watch(themeProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -18,14 +20,13 @@ class HomeScreen extends ConsumerWidget {
         actions: <Widget>[
           FadeIn(
             child: IconButton(
-              icon: const Icon(Icons.brightness_6),
-              onPressed: () {
-                // TODO: Implementar toggle de tema
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(const SnackBar(content: Text('Función de tema próximamente'), duration: Duration(seconds: 1)));
+              icon: Icon(
+                currentTheme == ThemeMode.dark ? Icons.light_mode : Icons.dark_mode,
+              ),
+              onPressed: () async {
+                await ref.read(themeProvider.notifier).toggleTheme();
               },
-              tooltip: 'Cambiar tema',
+              tooltip: currentTheme == ThemeMode.dark ? 'Modo claro' : 'Modo oscuro',
             ),
           ),
           FadeIn(

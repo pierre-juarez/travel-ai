@@ -1,8 +1,9 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:roulette/roulette.dart' as roulette;
+import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
 
 class SelectDestinationScreen extends StatefulWidget {
   const SelectDestinationScreen({super.key});
@@ -616,123 +617,178 @@ class _RouletteDialog extends StatefulWidget {
   State<_RouletteDialog> createState() => _RouletteDialogState();
 }
 
-class _RouletteDialogState extends State<_RouletteDialog> with SingleTickerProviderStateMixin {
-  late final roulette.RouletteController _controller;
-  late final roulette.RouletteGroup _group;
+class _RouletteDialogState extends State<_RouletteDialog> {
+  final StreamController<int> _fortuneController = StreamController<int>();
   Map<String, dynamic>? _selectedDestination;
   bool _isSpinning = false;
 
   @override
-  void initState() {
-    super.initState();
+  void dispose() {
+    _fortuneController.close();
+    super.dispose();
+  }
 
-    // Crear el grupo de la ruleta (uniforme)
-    _group = roulette.RouletteGroup.uniform(
-      widget.destinations.length,
-      colorBuilder: (int index) {
-        final region = widget.destinations[index]['region'];
-        switch (region) {
-          case 'Costa':
-            return Colors.blueAccent.shade200;
-          case 'Sierra':
-            return Colors.green.shade400;
-          case 'Selva':
-            return Colors.orange.shade400;
-          default:
-            return Colors.grey.shade400;
-        }
-      },
-      textBuilder: (int index) {
-        final Map<String, dynamic> dest = widget.destinations[index];
-        return '${dest['icon']} ${dest['name']}';
-      },
-      textStyleBuilder: (_) => const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
-    );
-
-    _controller = roulette.RouletteController();
+  Color _getRegionColor(String region) {
+    switch (region) {
+      case 'Costa':
+        return Colors.blueAccent.shade200;
+      case 'Sierra':
+        return Colors.green.shade400;
+      case 'Selva':
+        return Colors.orange.shade400;
+      default:
+        return Colors.grey.shade400;
+    }
   }
 
   Future<void> _spinRoulette() async {
-    if (_isSpinning) return; // Evita múltiples giros
+    if (_isSpinning) return;
     setState(() => _isSpinning = true);
 
     final Random random = Random();
-    final int index = random.nextInt(widget.destinations.length);
-    final double offset = random.nextDouble();
+    final int winnerIndex = random.nextInt(widget.destinations.length);
 
-    await _controller.rollTo(index, offset: offset, duration: const Duration(seconds: 5));
+    // Animar la ruleta
+    _fortuneController.add(winnerIndex);
+
+    // Esperar a que termine la animación
+    await Future<void>.delayed(const Duration(seconds: 3));
 
     if (!mounted) return;
 
-    final Map<String, dynamic> winner = widget.destinations[index];
+    final Map<String, dynamic> winner = widget.destinations[winnerIndex];
     setState(() => _selectedDestination = winner);
 
-    // Espera 2 segundos para mostrar el resultado y luego cerrar
-    await Future.delayed(const Duration(seconds: 2));
+    // Esperar antes de cerrar
+    await Future<void>.delayed(const Duration(seconds: 2));
     if (mounted) Navigator.of(context).pop(winner);
   }
 
   @override
   Widget build(BuildContext context) => Dialog(
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-    insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+    insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
     child: Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(20.0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(
-            '🎯 Ruleta de destinos',
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary),
+            '🎯 Ruleta de Destinos',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: Theme.of(context).colorScheme.primary,
+            ),
           ),
-          const SizedBox(height: 12),
-          Center(
-            child: SizedBox(
-              height: 300,
-              child: roulette.Roulette(
-                controller: _controller,
-                group: _group,
-                style: roulette.RouletteStyle(
-                  dividerColor: Colors.white,
-                  dividerThickness: 2,
-                  centerStickSizePercent: 0.08,
-                  centerStickerColor: Theme.of(context).colorScheme.primary,
+          const SizedBox(height: 8),
+          Text(
+            'Deja que la suerte decida tu próximo destino',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+
+          // Fortune Wheel
+          SizedBox(
+            height: 320,
+            child: FortuneWheel(
+              selected: _fortuneController.stream,
+              animateFirst: false,
+              duration: const Duration(seconds: 3),
+              indicators: const <FortuneIndicator>[
+                FortuneIndicator(
+                  alignment: Alignment.topCenter,
+                  child: TriangleIndicator(
+                    color: Colors.red,
+                    width: 20,
+                    height: 20,
+                  ),
                 ),
-              ),
+              ],
+              items: widget.destinations.map((Map<String, dynamic> dest) {
+                return FortuneItem(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Text(
+                          dest['icon'] as String,
+                          style: const TextStyle(fontSize: 20),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          dest['name'] as String,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  style: FortuneItemStyle(
+                    color: _getRegionColor(dest['region'] as String),
+                    borderColor: Colors.white,
+                    borderWidth: 3,
+                  ),
+                );
+              }).toList(),
             ),
           ),
           const SizedBox(height: 24),
 
-          // Resultado actual
+          // Resultado o botón
           if (_selectedDestination != null)
             FadeInUp(
-              child: Column(
-                children: <Widget>[
-                  Text(_selectedDestination!['icon'] as String, style: const TextStyle(fontSize: 40)),
-                  const SizedBox(height: 4),
-                  Text(
-                    _selectedDestination!['name'] as String,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.secondary,
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  children: <Widget>[
+                    Text(_selectedDestination!['icon'] as String, style: const TextStyle(fontSize: 48)),
+                    const SizedBox(height: 8),
+                    Text(
+                      _selectedDestination!['name'] as String,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.onSecondaryContainer,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                  ),
-                  Text(_selectedDestination!['region'] as String, style: Theme.of(context).textTheme.bodySmall),
-                  const SizedBox(height: 12),
-                  const Text('🎉 ¡Destino seleccionado!', style: TextStyle(fontWeight: FontWeight.bold)),
-                ],
+                    const SizedBox(height: 4),
+                    Text(
+                      _selectedDestination!['region'] as String,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSecondaryContainer,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      '🎉 ¡Destino seleccionado!',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    ),
+                  ],
+                ),
               ),
             )
           else
-            ElevatedButton.icon(
+            FilledButton.icon(
               onPressed: _isSpinning ? null : _spinRoulette,
               icon: const Icon(Icons.casino),
-              label: Text(_isSpinning ? 'Girando...' : 'Girar ruleta'),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              label: Text(_isSpinning ? 'Girando...' : 'Girar Ruleta'),
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               ),
             ),
         ],
